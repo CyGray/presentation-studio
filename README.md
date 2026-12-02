@@ -128,7 +128,7 @@ npx playwright install --with-deps chromium
 npm run test:browser
 ```
 
-Browser specifications run in separate disposable runtimes to avoid leaking mutable session state across tests. Run one specification with `npm run test:browser -- tests/browser/team-chat.spec.ts`. The CI workflow validates the synthetic deck, builds the app and runs automated tests.
+Browser specifications run in separate disposable runtimes to avoid leaking mutable session state across tests. Run one specification with `npm run test:browser -- tests/browser/team-chat.spec.ts`.
 
 ```sh
 # With the local server running:
