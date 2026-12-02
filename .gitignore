@@ -1,5 +1,5 @@
 # Dependencies, generated output and caches
-node_modules/
+node_modules
 dist/
 .vite/
 .cache/
