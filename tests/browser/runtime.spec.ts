@@ -1,0 +1,31 @@
+import {test,expect} from '@playwright/test';
+import {io} from 'socket.io-client';
+const key='prototype-test-owner-key-0000000000000000000000',base='http://127.0.0.1:'+(process.env.STUDIO_BROWSER_PORT||'18473');
+test('browser display, two independent remotes, notes isolation, appendix, revocation and local fallback',async({browser})=>{
+ const host=await browser.newContext(),audience=await browser.newContext({viewport:{width:1280,height:720}}),phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),phone2=await browser.newContext({viewport:{width:420,height:844},isMobile:true,hasTouch:true});
+ try{
+ const owner=await host.newPage();await owner.goto(base+'/presenter#owner='+key);await expect(owner.getByText('Presentation console')).toBeVisible();await expect(owner.getByText(/PRIVATE PROTOTYPE SCRIPT/)).toBeVisible();
+ const disp=await audience.newPage();await disp.goto(base+'/display');await expect(disp.locator('.reveal .slides section.present')).toBeVisible();await expect(disp.locator('.display-root')).toHaveAttribute('data-current-slide','roadmap');expect((await audience.request.get(base+'/api/notes')).status()).toBe(403);expect(await disp.locator('body').innerText()).not.toContain('PRIVATE PROTOTYPE SCRIPT');
+ const create=async(label:string)=>{const response=await host.request.post(base+'/api/pair/create',{data:{label}});expect(response.ok()).toBeTruthy();return await response.json()};
+ const a=await create('Test phone A'),b=await create('Test phone B');expect(a.qr).toMatch(/^data:image\/png/);
+ const p=await phone.newPage(),q=await phone2.newPage();await p.goto(a.url);await q.goto(b.url);await expect(p.getByRole('heading',{name:'Control the presentation'})).toBeVisible();await expect(q.getByRole('heading',{name:'Control the presentation'})).toBeVisible();expect((await phone.request.get(base+'/api/notes')).status()).toBe(403);
+ const code=new URL(a.url).hash.slice(6);expect((await audience.request.post(base+'/api/pair/redeem',{data:{code}})).status()).toBe(403);
+ await p.getByRole('button',{name:'Next cue'}).click();await expect(disp.locator('.display-root')).toHaveAttribute('data-cue','1');await expect(q.getByText(/cue 2\/5/)).toBeVisible();
+ await p.getByRole('button',{name:/Appendix · Evidence/}).click();await expect(disp.locator('.display-root')).toHaveAttribute('data-current-slide','backup');await expect(disp.locator('section.present')).toContainText('Evidence and limitations');
+ await q.getByRole('button',{name:'Jump to How we tested'}).click();await expect(disp.locator('.display-root')).toHaveAttribute('data-current-slide','method');
+ const token=(await phone.cookies()).find(c=>c.name==='studio_session')!.value,token2=(await phone2.cookies()).find(c=>c.name==='studio_session')!.value;
+ const mk=(value:string)=>io(base,{extraHeaders:{Cookie:'studio_session='+value},transports:['websocket'],reconnection:false});const x=mk(token),y=mk(token2);
+ try{
+ await Promise.all([x,y].map(s=>new Promise<void>((resolve,reject)=>{s.once('connect',()=>resolve());s.once('connect_error',reject)})));
+ const before=await (await host.request.get(base+'/api/state')).json();const cmd={baseRevision:before.revision,deckRevision:before.deckRevision,action:'next'};
+ const [one,two]=await Promise.all([x.timeout(2000).emitWithAck('command',{...cmd,id:'race-test-a'}),y.timeout(2000).emitWithAck('command',{...cmd,id:'race-test-b'})]);expect([one,two].filter(v=>v.ok)).toHaveLength(1);expect([one,two].find(v=>!v.ok).reason).toBe('stale command');await expect(disp.locator('.display-root')).toHaveAttribute('data-current-slide','comparison');
+ }finally{x.close();y.close()}
+ const devices=await (await host.request.get(base+'/api/devices')).json();const id=devices.find((d:{label:string})=>d.label==='Test phone A').id;expect((await host.request.post(base+'/api/devices/'+id+'/revoke',{data:{}})).ok()).toBeTruthy();await expect(p.getByRole('heading',{name:'Join presentation'})).toBeVisible();
+ await expect(disp.locator('.reveal .slides section.present')).toContainText('Compare groups');
+ await audience.setOffline(true);await expect(disp.getByText('Disconnected · last slide held')).toBeVisible({timeout:20000});await disp.getByRole('button',{name:'Local keyboard fallback'}).click();await disp.locator('body').click({position:{x:5,y:5}});await disp.keyboard.press('PageUp');await expect(disp.locator('.display-root')).toHaveAttribute('data-current-slide','method');
+ expect((await (await host.request.get(base+'/api/state')).json()).slideId).toBe('comparison');
+ }finally{await Promise.all([host,audience,phone,phone2].map(c=>c.close()))}
+});
+test('render deck and screenshots, verify visible content bounds and no external network',async({browser},testInfo)=>{
+ const context=await browser.newContext({viewport:{width:1920,height:1080}});try{const page=await context.newPage();const external:string[]=[];page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('data:'))external.push(r.url())});await page.goto(base+'/export');await expect(page.locator('.print-slide')).toHaveCount(4);await page.evaluate(()=>document.fonts.ready);const issues=await page.locator('.print-slide .slide-canvas').evaluateAll(slides=>slides.flatMap(slide=>Array.from(slide.querySelectorAll<HTMLElement>('[data-fit]')).flatMap(el=>{const b=el.getBoundingClientRect(),s=slide.getBoundingClientRect(),style=getComputedStyle(el),max=parseFloat(style.maxHeight),range=document.createRange();range.selectNodeContents(el);const ink=range.getBoundingClientRect();const clipped=el.scrollWidth>el.clientWidth+2||(Number.isFinite(max)&&el.clientHeight>=max-2&&el.scrollHeight>el.clientHeight+3);return clipped||b.left<s.left-2||b.right>s.right+2||b.top<s.top-2||b.bottom>s.bottom+2||ink.left<s.left-2||ink.right>s.right+2||ink.top<s.top-2||ink.bottom>s.bottom+2?[{slide:slide.getAttribute('data-slide-id'),text:el.textContent}]:[]})));expect(issues).toEqual([]);expect(external).toEqual([]);expect(await page.locator('body').innerText()).not.toContain('PRIVATE PROTOTYPE SCRIPT');for(let i=0;i<4;i++)await page.locator('.print-slide').nth(i).screenshot({path:testInfo.outputPath('template-'+i+'.png'),animations:'disabled'});}finally{await context.close()}
+});

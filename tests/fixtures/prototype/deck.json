@@ -1,0 +1,80 @@
+{
+  "id": "studio-prototype",
+  "title": "Presentation Studio demo",
+  "slides": [
+    {
+      "id": "roadmap",
+      "layout": "roadmap",
+      "title": "Five parts, twenty minutes, then your questions",
+      "section": "Method",
+      "label": "Roadmap",
+      "active": 2,
+      "items": [
+        {
+          "label": "Why it matters",
+          "duration": "2 min"
+        },
+        {
+          "label": "What we built",
+          "duration": "4 min"
+        },
+        {
+          "label": "How we tested",
+          "duration": "4 min"
+        },
+        {
+          "label": "What we found",
+          "duration": "7 min"
+        },
+        {
+          "label": "What it means",
+          "duration": "3 min"
+        }
+      ]
+    },
+    {
+      "id": "method",
+      "layout": "divider",
+      "title": "How we tested",
+      "section": "Method",
+      "label": "Section 03 of 05",
+      "number": "03",
+      "subtitle": "A synthetic walkthrough of a project evaluation and its evidence."
+    },
+    {
+      "id": "comparison",
+      "layout": "comparison",
+      "title": "Compare groups on the same scale, side by side",
+      "section": "Results",
+      "label": "Template preview",
+      "groups": [
+        {
+          "label": "Experimental",
+          "value": 0,
+          "detail": "Illustrative placeholder"
+        },
+        {
+          "label": "Control",
+          "value": 0,
+          "detail": "Illustrative placeholder"
+        }
+      ],
+      "max": 9,
+      "source": "Synthetic example \u00b7 No actual results"
+    },
+    {
+      "id": "backup",
+      "layout": "backup",
+      "title": "Evidence and limitations",
+      "section": "Appendix",
+      "label": "Backup B1",
+      "appendix": true,
+      "bullets": [
+        "Controlled tests do not establish performance in every real-world setting.",
+        "Use only cleared, versioned aggregate evidence.",
+        "Rehearse questions and keep approved backup slides available."
+      ],
+      "source": "Illustrative example \u00b7 Replace with your own evidence"
+    }
+  ]
+}

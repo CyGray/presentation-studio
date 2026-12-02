@@ -1,0 +1,12 @@
+.install-prompt{font:400 .75rem/1.35 'Inter Variable',sans-serif;color:#241a14;background:#fff8ee;border-bottom:1px solid #e8ddd0;padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left))}
+.install-prompt-row{display:flex;align-items:center;gap:8px;max-width:760px;margin:auto}
+.install-prompt-row>img{flex:none;border-radius:9px}
+.install-prompt-copy{display:grid;gap:2px;min-width:0;flex:1}
+.install-prompt-copy strong{font-size:.8125rem;line-height:1.15}
+.install-prompt-copy span{color:#6f5f58;font-size:.6875rem}
+.install-prompt-row .install-prompt-action{flex:none;min-height:44px;padding:0 10px;white-space:nowrap;font-size:.75rem}
+.install-prompt-row .install-prompt-dismiss{flex:none;width:44px;min-height:44px;padding:0;font-size:1.25rem;line-height:1}
+.install-prompt-help{max-width:760px;margin:6px auto 2px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #e8ddd0;font-size:.8125rem}
+.install-prompt-help p+p{margin-top:5px;color:#6f5f58}
+#root:has(> .display-root)>.install-prompt{display:none}
+@media print{.install-prompt{display:none!important}}

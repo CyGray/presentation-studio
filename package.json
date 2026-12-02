@@ -1,0 +1,50 @@
+{
+  "name": "presentation-studio",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.ts",
+    "test": "node --test tests/*.test.ts",
+    "test:browser": "node tools/test-browser.mjs",
+    "validate": "node tools/deck.ts validate",
+    "deck": "node tools/deck.ts",
+    "export:pdf": "node tools/export-pdf.ts",
+    "mcp": "node tools/mcp.ts",
+    "setup": "node tools/setup-demo.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-2": "^5.2.0",
+    "@fontsource-variable/inter": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ajv": "^8.17.1",
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "reveal.js": "^5.2.1",
+    "socket.io": "^4.8.1",
+    "socket.io-client": "^4.8.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/reveal.js": "^5.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  },
+  "description": "Self-hosted presentation workspace with synchronized slides, private scripts, remote controls and team chat."
+}

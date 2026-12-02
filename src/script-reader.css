@@ -1,0 +1,43 @@
+/* Private mobile-first reading mode. No audience or template styles change. */
+.script-reader{min-height:100dvh;background:#fffaf3;color:#241a14;padding-bottom:calc(118px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.reader-header{position:sticky;top:0;z-index:20;background:#fffaf3;border-bottom:1px solid #e6dcd0;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+.reader-header,.reader-content{max-width:760px;margin-inline:auto}
+.reader-brand{display:flex;align-items:center;gap:10px}
+.reader-home{display:flex;align-items:center;gap:6px;color:#54453a;text-decoration:none;min-height:44px;flex:none}
+.reader-home img{display:block;width:34px;height:34px;border-radius:9px}
+.reader-brand>div{flex:1;min-width:0}
+.reader-brand h1{font:750 1.125rem/1.25 'Inter Variable',sans-serif;margin:0}
+.reader-brand>div>span{display:block;font-size:.75rem;color:#716052;margin-top:3px}
+.reader-download{min-width:54px;min-height:44px;padding:5px 9px!important;flex:none}
+.reader-status{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+.reader-live{display:flex;gap:7px;align-items:center;color:#716052;font:600 .8125rem/1.4 'Inter Variable',sans-serif}
+.reader-live i{width:8px;height:8px;background:#9a8a7e;border-radius:50%}
+.reader-live.is-live i{background:#16815a}
+.reader-follow{min-height:42px!important;font-size:.8125rem}
+.reader-content{padding:16px 16px 24px}
+.reader-tools{display:flex;align-items:end;gap:9px;margin-bottom:18px}
+.reader-jump{display:grid;flex:1;min-width:0;gap:5px}
+.reader-jump>span{font-size:.75rem;font-weight:650;color:#6c5d51}
+.reader-jump select{width:100%;max-width:100%;min-width:0;min-height:46px;font-size:16px;text-overflow:ellipsis;border:1px solid #d7cbbd;border-radius:8px;padding:8px;background:white;color:#241a14}
+.reader-size{display:flex;gap:5px;flex:none}
+.reader-size button{width:44px;min-height:46px;padding:0!important;font-weight:700}
+.reader-paper{padding:20px 18px 24px;background:white;border:1px solid #e6dcd0;border-radius:14px;box-shadow:0 2px 12px #34201908}
+.reader-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#716052;font-size:.75rem;line-height:1.4;font-weight:650}
+.reader-slide-num{color:#a65300;font-family:'IBM Plex Mono',monospace;font-weight:600;white-space:nowrap}
+.reader-paper h2{font:750 1.25rem/1.3 'Inter Variable',sans-serif;letter-spacing:-.025em;margin:12px 0 20px;color:#2b211b}
+.reader-spoken{font-family:'Inter Variable',sans-serif;line-height:1.55;letter-spacing:-.015em}
+.reader-spoken>p{margin:0 0 1.05em}
+.reader-spoken>p:last-child{margin-bottom:0}
+.reader-cue{margin-top:20px;border-left:3px solid #d97706;background:#fff4e5;padding:12px 13px;color:#594840;font-size:.76em;line-height:1.5;border-radius:0 8px 8px 0}
+.reader-cue b{display:block;margin-bottom:5px;font-size:.8em;letter-spacing:.05em;text-transform:uppercase;color:#a65300}
+.reader-cue p{margin:0}
+.reader-backup-label,.reader-alert{font-size:.875rem;line-height:1.45;background:#fff1df;border:1px solid #ebc995;padding:12px;border-radius:8px;margin:0 0 15px;color:#60401d}
+.reader-alert button{margin-top:8px}
+.reader-footnote{display:grid;gap:6px;text-align:center;font-size:.75rem;color:#76665f;line-height:1.45;padding:16px 8px}
+.reader-dock{position:fixed;z-index:25;bottom:0;left:0;right:0;background:#fffaf3;border-top:1px solid #e6dcd0;padding:11px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));box-shadow:0 -3px 18px #2b211b0d}
+.reader-progress,.reader-controls{max-width:728px;margin-inline:auto;display:flex;align-items:center;gap:10px}
+.reader-progress{justify-content:space-between;color:#716052;font-size:.75rem;margin-bottom:8px}
+.reader-controls button{flex:1;min-width:0;min-height:56px;font-size:1rem;font-weight:700;gap:6px}
+.reader-controls .primary{flex:1.15}
+@media(min-width:640px){.reader-content{padding-inline:26px}.reader-paper{padding:28px 34px}.reader-header{padding-inline:26px}}
+@media(max-width:390px){.reader-brand>div>span{font-size:.6875rem}.reader-header{padding-inline:12px}.reader-content{padding-inline:12px}.reader-paper{padding:17px 15px}.reader-download span{display:none}.reader-download{min-width:44px}.reader-size button{width:42px}}

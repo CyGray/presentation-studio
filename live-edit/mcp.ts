@@ -1,0 +1,14 @@
+import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
+import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
+import {z} from 'zod';
+import {listLiveSlides,readLiveSlide,editLiveSlide,addLiveSlide} from './transactions.ts';
+import type {Slide} from '../shared/types.ts';
+const server=new McpServer({name:'presentation-studio-live',version:'1.0.0'});
+const id=z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/),version=z.string().regex(/^[a-f0-9]{64}$/);
+const result=(fn:()=>unknown)=>{try{return {content:[{type:'text' as const,text:JSON.stringify(fn(),null,2)}]}}catch(e){return {isError:true,content:[{type:'text' as const,text:String(e)}]}}};
+server.registerTool('list_live_slides',{description:'Get current slide IDs and per-slide version tokens, without private scripts.'},()=>result(listLiveSlides));
+server.registerTool('get_live_slide',{description:'Read one slide and its conflict-protection version. Private note only if explicitly requested by an authorized local editor.',inputSchema:{id,includeNote:z.boolean().default(false)}},({id,includeNote})=>result(()=>readLiveSlide(id,includeNote)));
+server.registerTool('edit_live_slide',{description:'Apply a single slide transaction immediately to the team presentation. Use version from get_live_slide. Edits to other slides are safely preserved; edits to this slide/notes/assets conflict. No publish step.',inputSchema:{id,expectedVersion:version,changes:z.record(z.string(),z.unknown()).optional(),replacement:z.record(z.string(),z.unknown()).optional(),note:z.string().optional()}},p=>result(()=>editLiveSlide({...p,replacement:p.replacement as Slide|undefined})));
+server.registerTool('add_live_slide',{description:'Insert a validated new slide after a stable slide ID and sync immediately. Requires explicit authorization for insertion.',inputSchema:{afterId:id,slide:z.record(z.string(),z.unknown()),note:z.string().optional()}},p=>result(()=>addLiveSlide(p.slide as Slide,p.afterId,p.note)));
+server.registerTool('remove_live_slide',{description:'Remove one explicitly authorized slide and its private note with conflict protection. Immutable history remains.',inputSchema:{id,expectedVersion:version}},p=>result(()=>editLiveSlide({...p,remove:true})));
+await server.connect(new StdioServerTransport());
