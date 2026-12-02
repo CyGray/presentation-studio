@@ -15,7 +15,7 @@ test('two paired team remotes exchange live messages and retain history',async({
  await expect(q.getByRole('button',{name:/Team chat, unread messages/})).toBeVisible();await q.getByRole('button',{name:/Team chat, unread messages/}).click();
  const b=q.getByRole('dialog',{name:'Team chat'});await expect(b.getByText('Check appendix A25',{exact:true})).toBeVisible();
  await b.getByRole('textbox',{name:'Message'}).fill('Ready for Q&A');await b.getByRole('button',{name:'Send message'}).click();await expect(a.getByText('Ready for Q&A',{exact:true})).toBeVisible();
- for(const width of [320,390,412,844]){await p.setViewportSize({width,height:width===844?390:844});expect(await a.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<=innerHeight)).toBeTruthy();await expect(a.getByRole('button',{name:'Send message'})).toBeInViewport()}
+ for(const width of [320,390,412,844]){await p.setViewportSize({width,height:width===844?390:844});await expect.poll(()=>a.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<=innerHeight)).toBeTruthy();await expect(a.getByRole('button',{name:'Send message'})).toBeInViewport()}
  await p.setViewportSize({width:390,height:844});await p.screenshot({path:testInfo.outputPath('team-chat-phone.png')});
  await p.reload();await p.getByRole('button',{name:'Team chat',exact:true}).click();await expect(a.getByText('Ready for Q&A',{exact:true})).toBeVisible();
  }finally{await Promise.all([host,phone,other].map(c=>c.close()))}
